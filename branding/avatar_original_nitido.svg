@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 121 120" width="1080" height="1080">
+  <defs>
+    <linearGradient id="frame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f7a6d"/>
+      <stop offset="1" stop-color="#13746a"/>
+    </linearGradient>
+    <linearGradient id="pill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8ff2e2"/>
+      <stop offset="1" stop-color="#63e6d2"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <!-- fondo plano igual al de la foto original -->
+  <rect x="0" y="0" width="121" height="120" fill="#141519"/>
+  <!-- marco teal redondeado -->
+  <rect x="7" y="8" width="102" height="102" rx="24" fill="url(#frame)"/>
+  <!-- pantalla oscura -->
+  <rect x="18" y="26" width="79" height="59" rx="14" fill="#021a1a"/>
+  <!-- ojos -->
+  <g filter="url(#glow)" fill="url(#pill)">
+    <rect x="36" y="40.5" width="16" height="30" rx="8"/>
+    <rect x="63" y="40.5" width="16" height="30" rx="8"/>
+  </g>
+</svg>
