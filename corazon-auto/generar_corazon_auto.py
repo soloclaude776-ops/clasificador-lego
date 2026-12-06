@@ -29,24 +29,41 @@ rim2d = heart.difference(inner).union(tab.difference(heart)).difference(hole)
 
 # texto
 fp = FontProperties(fname="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
-lines = ["MI HERIDA", "YA NO ME DETIENE,", "AHORA ME IMPULSA", "A SER QUIEN SOY"]
+FRASE = "MI HERIDA YA NO ME DETIENE, AHORA ME IMPULSA A SER QUIEN SOY"
+words = FRASE.split()
 def tg(s_):
     tp = TextPath((0, 0), s_, size=10, prop=fp); g = Polygon()
     for p in tp.to_polygons():
         if len(p) >= 3: g = g.symmetric_difference(Polygon(p).buffer(0))
     return g
-geoms = [tg(l) for l in lines]
-lh = 6.6
-lys = [Y_TEXTO+1.5*lh-i*lh for i in range(4)]
+REF = tg("H").bounds; CAP10 = REF[3]-REF[1]          # alto de mayúscula a size=10
+def width(s_, k): return TextPath((0, 0), s_, size=10*k, prop=fp).get_extents().width
 def chord(yc, h):
     return min(LineString([(-200, yy), (200, yy)]).intersection(inner).length for yy in (yc-h/2, yc+h/2))
-sc = min(0.92*chord(yc, 4.5)/(g.bounds[2]-g.bounds[0]) for g, yc in zip(geoms, lys))
-txt = []
-for g, yc in zip(geoms, lys):
-    g = affinity.scale(g, sc, sc, origin=(0, 0)); bb = g.bounds
-    txt.append(affinity.translate(g, -(bb[0]+bb[2])/2, yc-(bb[1]+bb[3])/2))
+MARGEN = 0.80                                        # cuánto del ancho del corazón ocupa cada renglón
+BAJAR = float(sys.argv[1]) if len(sys.argv) > 1 else 9.0
+def layout(cap):
+    k = cap/CAP10; pitch = cap*1.55
+    y = ydip - BAJAR - cap/2                         # primer renglón (BAJAR = mm por debajo de la argolla)
+    rest = list(words); out = []
+    while rest:
+        avail = MARGEN*chord(y, cap*1.2)
+        line = []
+        while rest and width(" ".join(line+[rest[0]]), k) <= avail: line.append(rest.pop(0))
+        if not line: return None
+        out.append((" ".join(line), y)); y -= pitch
+    return out
+cap = 9.0
+while cap > 2 and layout(cap) is None: cap -= 0.1
+L = layout(cap)
+# centrar verticalmente el bloque en la zona útil (entre la argolla y donde se acaba el ancho)
+print("renglones:", [l for l, _ in L])
+k = cap/CAP10; txt = []
+for l, yc in L:
+    g = affinity.scale(tg(l), k, k, origin=(0, 0)); bb = g.bounds
+    txt.append(affinity.translate(g, -(bb[0]+bb[2])/2, yc-cap/2-bb[1] if False else yc-(REF[1]*k)-cap/2))
+print("altura de letra %.1f mm" % cap)
 text = unary_union(txt).intersection(inner)
-print("altura de letra ~%.1f mm" % (7.3*sc))
 
 def ext(geom, h, z0):
     out = []
