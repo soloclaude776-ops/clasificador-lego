@@ -152,12 +152,24 @@ def shield_outline(w=38, h=46):
 def build_base_and_shield(low):
     brown, blue, yellow = [], [], []
     W,D,H = 118, 76, 28
-    brown.append(M.cube([W,D,H]).translate([-W/2,-D/2,0]))
-    brown.append(M.cube([86,44,12]).translate([-50,-8,H]))           # upper step (back)
+    # HUECA: paredes 2.4 mm, techo 2.4 mm, abajo abierta, con nervios internos para que el techo no se caiga
+    wt=1.6
+    outer = M.cube([W,D,H]).translate([-W/2,-D/2,0]) + M.cube([86,44,12]).translate([-50,-8,H])
+    inner = (M.cube([W-2*wt,D-2*wt,H-wt]).translate([-W/2+wt,-D/2+wt,-1]) +
+             M.cube([86-2*wt,44-2*wt,12+1]).translate([-50+wt,-8+wt,H-wt-1]))
+    shell = outer - inner
+    ribs=[]
+    for x in np.arange(-W/2+wt+24, W/2-wt-10, 24):
+        ribs.append(M.cube([1.0,D,H+12]).translate([x-0.5,-D/2,0]))
+    for y in np.arange(-D/2+wt+24, D/2-wt-10, 24):
+        ribs.append(M.cube([W,1.0,H+12]).translate([-W/2,y-0.5,0]))
+    shell = shell + (U(ribs) ^ inner.translate([0,0,0]))
+    brown.append(shell)
     # wood-like chamfer: small top lip
     # rod supporting the sacrum
     rx, ry = low[0]+3.0, low[1]
-    brown.append(M.cylinder(low[2]+7-(H+11), 3.2,3.2, 32).translate([rx,ry,H+11]))
+    brown.append(M.cylinder(low[2]+7, 3.2,3.2, 32).translate([rx,ry,0]))
+    brown.append(M.cylinder(H+12, 5,5, 32).translate([rx,ry,0]))
     print('rod at', rx, ry, 'top', low[2]+7)
     # plaque on front face
     pw,ph = 98,22
